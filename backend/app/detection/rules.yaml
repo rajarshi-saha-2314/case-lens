@@ -41,3 +41,14 @@ rules:
     params:
       any_channel_threshold: 1000000
       cash_threshold: 200000
+
+# Hybrid risk score = 100 * (rule_weight * rule_score + anomaly_weight * anomaly_score)
+risk:
+  rule_weight: 0.5
+  anomaly_weight: 0.5
+  alert_threshold: 50          # create an alert at or above this risk (chosen on tuning seeds: keeps recall 1.0)
+  anomaly_only_threshold: 0.75 # alert even with no rule hit if the anomaly score is this high
+  priority_bands:              # risk >= value -> priority
+    HIGH: 60
+    MEDIUM: 40
+    LOW: 0

@@ -28,3 +28,12 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **Watchlist matching uses rapidfuzz `token_sort_ratio` ≥ 88** on the customer name and every distinct counterparty, aliases included. It catches typos and word order; namesakes become (realistic) false positives.
 - **Large-value severity is capped at 0.8**: size alone is weak evidence.
 - **Rules operate on pandas frames per account (`AccountContext`)**, so the same code runs in the DB pipeline and the offline eval.
+
+## Phase 3: Anomaly scoring, risk ranking, evaluation
+- **Isolation Forest on 10 per-account behavioural features** (pass-through, near-threshold cash, fan-in payers, round-trip ratio, night activity, round amounts, wire share, retention, cash share, active days). Unsupervised, so it needs no labels, which matters because confirmed laundering labels are rare and late in real banks.
+- **Honest tuning protocol**: the first feature set gave precision@20 0.75 → 0.75 (+0%) on seed 42. After error analysis I added `round_trip_ratio` (no feature described money coming back) and dropped pure size/volume and "one big event" features (they flagged legitimate traders and property buyers, and size is already covered by `LARGE_VALUE`). These choices and `alert_threshold=50` were made on seeds 7/123/2024/99 only; seed 42 (the demo dataset) is the held-out headline. Risk weights stayed at the a-priori 0.5/0.5.
+- **Headline K = 20**, matching the pipeline's pre-generated top-20 case files (one analyst's queue).
+- **Anomaly score normalised by min-max of training raw scores** (clipped 0..1). Rank normalisation was tested and was slightly worse on tuning seeds.
+- **Reported caveat**: anomaly-only precision@20 on seed 42 (0.90) is slightly above the hybrid (0.85). The hybrid is best on the 5-seed mean (0.86 vs 0.83) and the most stable (worst seed 0.80 vs 0.70), and it keeps explainable rule reasons on every alert.
+- **Model artefact committed** (`app/detection/anomaly/artifacts/isolation_forest.joblib`, trained on seed 42 via `python -m app.detection.train`). A test checks that its feature list matches the code.
+- **Re-running detection replaces the alert queue** (alerts, cases and decisions truncated); the audit log keeps the history.

@@ -1,0 +1,325 @@
+{
+  "generated_at": "2026-12-07T19:42:30+00:00",
+  "headline": {
+    "seed": 42,
+    "k": 20,
+    "rules_only_precision": 0.75,
+    "hybrid_precision": 0.85,
+    "relative_precision_improvement_pct": 13.3,
+    "mean_over_seeds_rules_only_precision": 0.72,
+    "mean_over_seeds_hybrid_precision": 0.86,
+    "mean_over_seeds_relative_improvement_pct": 19.4
+  },
+  "mean_over_seeds": {
+    "rules_only": {
+      "precision@10": 0.7,
+      "recall@10": 0.3043,
+      "precision@20": 0.72,
+      "recall@20": 0.6261,
+      "precision@30": 0.5534,
+      "recall@30": 0.7217,
+      "precision@50": 0.456,
+      "recall@50": 0.9913,
+      "average_precision": 0.6419
+    },
+    "anomaly_only": {
+      "precision@10": 0.98,
+      "recall@10": 0.4261,
+      "precision@20": 0.83,
+      "recall@20": 0.7217,
+      "precision@30": 0.7267,
+      "recall@30": 0.9478,
+      "precision@50": 0.46,
+      "recall@50": 1.0,
+      "average_precision": 0.8981
+    },
+    "hybrid": {
+      "precision@10": 0.98,
+      "recall@10": 0.4261,
+      "precision@20": 0.86,
+      "recall@20": 0.7478,
+      "precision@30": 0.6467,
+      "recall@30": 0.8435,
+      "precision@50": 0.46,
+      "recall@50": 1.0,
+      "average_precision": 0.8853
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "accounts": 600,
+      "suspicious_accounts": 23,
+      "transactions": 51429,
+      "ranking": {
+        "rules_only": {
+          "precision@10": 0.7,
+          "recall@10": 0.3043,
+          "precision@20": 0.75,
+          "recall@20": 0.6522,
+          "precision@30": 0.5667,
+          "recall@30": 0.7391,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.6572
+        },
+        "anomaly_only": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.9,
+          "recall@20": 0.7826,
+          "precision@30": 0.7,
+          "recall@30": 0.913,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.9098
+        },
+        "hybrid": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.85,
+          "recall@20": 0.7391,
+          "precision@30": 0.6667,
+          "recall@30": 0.8696,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.9019
+        }
+      },
+      "alert_sets": {
+        "rules_only (any rule hit)": {
+          "alerts": 50,
+          "true_positives": 23,
+          "precision": 0.46,
+          "recall": 1.0
+        },
+        "hybrid (risk >= threshold)": {
+          "alerts": 45,
+          "true_positives": 23,
+          "precision": 0.5111,
+          "recall": 1.0
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "accounts": 600,
+      "suspicious_accounts": 23,
+      "transactions": 51524,
+      "ranking": {
+        "rules_only": {
+          "precision@10": 0.7,
+          "recall@10": 0.3043,
+          "precision@20": 0.7,
+          "recall@20": 0.6087,
+          "precision@30": 0.6,
+          "recall@30": 0.7826,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.6667
+        },
+        "anomaly_only": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.85,
+          "recall@20": 0.7391,
+          "precision@30": 0.7,
+          "recall@30": 0.913,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.9161
+        },
+        "hybrid": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.9,
+          "recall@20": 0.7826,
+          "precision@30": 0.6667,
+          "recall@30": 0.8696,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.9352
+        }
+      },
+      "alert_sets": {
+        "rules_only (any rule hit)": {
+          "alerts": 47,
+          "true_positives": 23,
+          "precision": 0.4894,
+          "recall": 1.0
+        },
+        "hybrid (risk >= threshold)": {
+          "alerts": 43,
+          "true_positives": 23,
+          "precision": 0.5349,
+          "recall": 1.0
+        }
+      }
+    },
+    {
+      "seed": 123,
+      "accounts": 600,
+      "suspicious_accounts": 23,
+      "transactions": 49722,
+      "ranking": {
+        "rules_only": {
+          "precision@10": 0.7,
+          "recall@10": 0.3043,
+          "precision@20": 0.7,
+          "recall@20": 0.6087,
+          "precision@30": 0.4667,
+          "recall@30": 0.6087,
+          "precision@50": 0.44,
+          "recall@50": 0.9565,
+          "average_precision": 0.6036
+        },
+        "anomaly_only": {
+          "precision@10": 0.9,
+          "recall@10": 0.3913,
+          "precision@20": 0.8,
+          "recall@20": 0.6957,
+          "precision@30": 0.7667,
+          "recall@30": 1.0,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.8476
+        },
+        "hybrid": {
+          "precision@10": 0.9,
+          "recall@10": 0.3913,
+          "precision@20": 0.8,
+          "recall@20": 0.6957,
+          "precision@30": 0.6333,
+          "recall@30": 0.8261,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.8216
+        }
+      },
+      "alert_sets": {
+        "rules_only (any rule hit)": {
+          "alerts": 51,
+          "true_positives": 23,
+          "precision": 0.451,
+          "recall": 1.0
+        },
+        "hybrid (risk >= threshold)": {
+          "alerts": 47,
+          "true_positives": 23,
+          "precision": 0.4894,
+          "recall": 1.0
+        }
+      }
+    },
+    {
+      "seed": 2024,
+      "accounts": 600,
+      "suspicious_accounts": 23,
+      "transactions": 53462,
+      "ranking": {
+        "rules_only": {
+          "precision@10": 0.7,
+          "recall@10": 0.3043,
+          "precision@20": 0.7,
+          "recall@20": 0.6087,
+          "precision@30": 0.5667,
+          "recall@30": 0.7391,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.6328
+        },
+        "anomaly_only": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.9,
+          "recall@20": 0.7826,
+          "precision@30": 0.7667,
+          "recall@30": 1.0,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.9542
+        },
+        "hybrid": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.85,
+          "recall@20": 0.7391,
+          "precision@30": 0.6333,
+          "recall@30": 0.8261,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.8849
+        }
+      },
+      "alert_sets": {
+        "rules_only (any rule hit)": {
+          "alerts": 48,
+          "true_positives": 23,
+          "precision": 0.4792,
+          "recall": 1.0
+        },
+        "hybrid (risk >= threshold)": {
+          "alerts": 44,
+          "true_positives": 23,
+          "precision": 0.5227,
+          "recall": 1.0
+        }
+      }
+    },
+    {
+      "seed": 99,
+      "accounts": 600,
+      "suspicious_accounts": 23,
+      "transactions": 48478,
+      "ranking": {
+        "rules_only": {
+          "precision@10": 0.7,
+          "recall@10": 0.3043,
+          "precision@20": 0.75,
+          "recall@20": 0.6522,
+          "precision@30": 0.5667,
+          "recall@30": 0.7391,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.6491
+        },
+        "anomaly_only": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.7,
+          "recall@20": 0.6087,
+          "precision@30": 0.7,
+          "recall@30": 0.913,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.8626
+        },
+        "hybrid": {
+          "precision@10": 1.0,
+          "recall@10": 0.4348,
+          "precision@20": 0.9,
+          "recall@20": 0.7826,
+          "precision@30": 0.6333,
+          "recall@30": 0.8261,
+          "precision@50": 0.46,
+          "recall@50": 1.0,
+          "average_precision": 0.8831
+        }
+      },
+      "alert_sets": {
+        "rules_only (any rule hit)": {
+          "alerts": 50,
+          "true_positives": 23,
+          "precision": 0.46,
+          "recall": 1.0
+        },
+        "hybrid (risk >= threshold)": {
+          "alerts": 48,
+          "true_positives": 23,
+          "precision": 0.4792,
+          "recall": 1.0
+        }
+      }
+    }
+  ]
+}
