@@ -1,6 +1,8 @@
 # Resume coverage
 
 Maps each resume claim to the files that implement it and the test or eval that proves it.
+Supporting data: `backend/app/data_gen/` (synthetic data with planted patterns + labels), proven by `tests/unit/test_generator.py`.
+
 Status: ✅ done · 🚧 in progress · ⏳ not started
 
 | # | Claim | Implementation | Proof (test / eval) | Status |
@@ -17,6 +19,6 @@ Status: ✅ done · 🚧 in progress · ⏳ not started
 | 3b | Citation verification | | | ⏳ |
 | 3c | Prompt-injection guardrails | | | ⏳ |
 | 3d | Human-in-the-loop decisions | | | ⏳ |
-| 3e | Audit logging | | | ⏳ |
+| 3e | Audit logging | `backend/app/cases/audit.py`, migration `0001` (append-only trigger) | `tests/integration/test_seed.py::test_audit_log_is_append_only_at_db_level` | 🚧 |
 | 4a | React analyst console (Vercel) | `frontend/` | `npm run build` (CI) | 🚧 |
-| 4b | Backend on Render, DB on Neon Postgres | `backend/Dockerfile` | | 🚧 |
+| 4b | Backend on Render, DB on Neon Postgres | `backend/Dockerfile`, `app/core/config.py` (Neon URL normaliser) | `tests/unit/test_health.py` | 🚧 |
