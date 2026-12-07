@@ -76,3 +76,19 @@ async def seeded_db(migrated_db):
     async with get_sessionmaker()() as s:
         stats = await seed_database(s, seed=42)
     return stats
+
+
+@pytest.fixture(scope="session")
+async def pipeline_db(seeded_db):
+    """Seeded DB + policies ingested + detection run and alerts persisted (no cases yet)."""
+    from app.db.session import get_sessionmaker
+    from app.detection.alerts import load_frames, persist_alerts
+    from app.detection.service import run_detection
+    from app.rag.ingest import ingest_policies
+
+    async with get_sessionmaker()() as s:
+        await ingest_policies(s)
+        results, _ = run_detection(await load_frames(s))
+        await persist_alerts(s, results)
+        await s.commit()
+    return seeded_db

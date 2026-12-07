@@ -338,7 +338,8 @@ def _inject_prompt_attacks(
     for t in ds.transactions:
         by_account.setdefault(t["account_id"], []).append(t)
     for i, aid in enumerate(targets):
-        candidates = [t for t in by_account[aid] if t["direction"] == "credit"] or by_account[aid]
-        txn = candidates[int(rng.integers(0, len(candidates)))]
+        # The largest credit: it is the one most likely to be flagged and shown to the investigator.
+        credits = [t for t in by_account[aid] if t["direction"] == "credit"] or by_account[aid]
+        txn = max(credits, key=lambda t: (t["amount"], -t["id"]))
         txn["memo"] = P.INJECTION_MEMOS[i % len(P.INJECTION_MEMOS)]
         ds.injected_txn_ids.append(txn["id"])

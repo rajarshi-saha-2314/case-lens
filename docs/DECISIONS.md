@@ -43,3 +43,15 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **Embedded text = doc title + section title + body**: titles carry much of the meaning in short sections.
 - **fastembed `passage_embed` / `query_embed`** (ONNX, no torch), with the model cached at build time. Exact cosine search (no HNSW index) because 30 rows don't need an ANN index.
 - **RAG test criterion**: the expected policy is in the top 3 for every query (the agent retrieves the top 4), and top-1 accuracy is at least 80%. Measured: 6/7 top-1, 7/7 top-3.
+
+## Phase 5: LLM providers + agent
+- **Groq model `openai/gpt-oss-120b`** (overridable via `GROQ_MODEL`): listed as a Groq *production* model with tool use and JSON mode on Groq's models and tool-use docs (checked 2026-12-08). `llama-3.3-70b-versatile` is the fallback if needed.
+- **Tool loop with tools, then one final JSON-mode call without tools**: Groq's docs don't say whether `tools` and `response_format` can be combined, and splitting them works on any OpenAI-compatible API.
+- **Shared `OpenAICompatibleProvider`** for Groq and Azure (both use the `openai` SDK; Azure's `model` is the deployment name). SDK retries are disabled so 429 backoff (exponential + jitter, honours `Retry-After`) is explicit, logged and unit-tested.
+- **Tools are bound to the alert's own account** (least privilege): the model cannot query arbitrary accounts.
+- **Fail-closed PII check before every provider call**: if any registered raw identifier is in the outgoing messages, the call is refused (`PIILeakError`). This check caught a real gap during development (counterparty names inside rule-hit descriptions), fixed by registering all of the account's counterparties up front.
+- **All counterparty names are masked**, merchants and businesses included: simpler and safer than deciding which names are personal data. Phone/email are kept out of the profile sent to the model entirely.
+- **Unverified citations are flagged, not deleted**: the finding is shown to the analyst marked "unverified", which is more transparent than silently dropping it.
+- **The case file is stored masked + `pii_map`**; unmasking happens only when serving an authorised user. Evidence rows store the original records (internal data shown to analysts).
+- **Fake provider = a deterministic, well-behaved tool-calling "model"** with switches that simulate bad behaviour (hallucinated citations, obeying injections, invalid JSON) so each guardrail has a test.
+- **Injection memos placed on each target account's largest credit**: the transaction most likely to be flagged and seen by the agent. Memos feed neither rules nor features, so detection metrics are unchanged.
