@@ -37,3 +37,9 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **Reported caveat**: anomaly-only precision@20 on seed 42 (0.90) is slightly above the hybrid (0.85). The hybrid is best on the 5-seed mean (0.86 vs 0.83) and the most stable (worst seed 0.80 vs 0.70), and it keeps explainable rule reasons on every alert.
 - **Model artefact committed** (`app/detection/anomaly/artifacts/isolation_forest.joblib`, trained on seed 42 via `python -m app.detection.train`). A test checks that its feature list matches the code.
 - **Re-running detection replaces the alert queue** (alerts, cases and decisions truncated); the audit log keeps the history.
+
+## Phase 4: RAG
+- **9 original policy notes, 30 sections; one chunk per `## [POL-XXX-NN]` section**: sections are short (30–220 words), so a citation points at one precise idea and chunk ids are human-readable and stable.
+- **Embedded text = doc title + section title + body**: titles carry much of the meaning in short sections.
+- **fastembed `passage_embed` / `query_embed`** (ONNX, no torch), with the model cached at build time. Exact cosine search (no HNSW index) because 30 rows don't need an ANN index.
+- **RAG test criterion**: the expected policy is in the top 3 for every query (the agent retrieves the top 4), and top-1 accuracy is at least 80%. Measured: 6/7 top-1, 7/7 top-3.

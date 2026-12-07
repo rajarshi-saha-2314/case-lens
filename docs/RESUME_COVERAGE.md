@@ -13,7 +13,7 @@ Status: ✅ done · 🚧 in progress · ⏳ not started
 | 1d | Measured precision improvement (Z%) over rules alone | `backend/evals/detection_eval.py` | `backend/evals/results/detection.md`: precision@20 0.75 → 0.85 (**+13.3%**, held-out seed 42); 5-seed mean +19.4%; AP 0.66 → 0.90 | ✅ |
 | 2a | LLM provider interface: Groq + Azure OpenAI (swappable) | | | ⏳ |
 | 2b | Tool-calling agent that auto-gathers evidence | | | ⏳ |
-| 2c | RAG over AML guidelines (fastembed + pgvector) | | | ⏳ |
+| 2c | RAG over AML guidelines (fastembed + pgvector) | `data/policies/*.md`, `backend/app/rag/` (`chunker.py`, `embedder.py`, `ingest.py`, `retriever.py`), `PolicyChunk.embedding vector(384)` | `tests/unit/test_chunker.py`, `tests/integration/test_rag.py` (7 queries → expected policy ids) | ✅ (agent tool in Phase 5) |
 | 2d | Drafts case summaries and STRs | | | ⏳ |
 | 3a | PII masking before LLM calls | | | ⏳ |
 | 3b | Citation verification | | | ⏳ |
