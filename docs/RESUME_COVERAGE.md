@@ -8,7 +8,7 @@ Status: ✅ done · 🚧 in progress · ⏳ not started
 | # | Claim | Implementation | Proof (test / eval) | Status |
 |---|-------|----------------|---------------------|--------|
 | 1a | Hybrid detection pipeline in Python/FastAPI | `backend/app/main.py` | `tests/unit/test_health.py` | 🚧 |
-| 1b | Configurable rules engine (structuring, velocity, watchlist) | | | ⏳ |
+| 1b | Configurable rules engine (structuring, velocity, watchlist) | `backend/app/detection/rules/` (`base.py`, `structuring.py`, `velocity.py`, `watchlist.py`, `large_value.py`, `engine.py`), `backend/app/detection/rules.yaml` | `tests/unit/test_rules.py` (positive + negative per rule, YAML enable/threshold override) | ✅ |
 | 1c | Isolation Forest anomaly scoring → alerts ranked by risk | | | ⏳ |
 | 1d | Measured precision improvement (Z%) over rules alone | | | ⏳ |
 | 2a | LLM provider interface: Groq + Azure OpenAI (swappable) | | | ⏳ |

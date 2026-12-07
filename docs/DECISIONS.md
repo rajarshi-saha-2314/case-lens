@@ -21,3 +21,10 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **Audit log append-only is enforced by a Postgres trigger** (UPDATE/DELETE/TRUNCATE raise), not only by the API having no endpoints. The seed command reloads every table except `audit_log`.
 - **Integration tests use a separate `<db>_test` database**, recreated with Alembic at session start.
 - **Ruff E501 ignored**: `ruff format` owns line length.
+
+## Phase 2: Rules engine
+- **Five rules in four modules**: `STRUCTURING`, `RAPID_MOVEMENT` + `FAN_IN` (both velocity, in `velocity.py`), `WATCHLIST`, `LARGE_VALUE`. Fan-in covers the "unusual transaction count" check by counting distinct payers inside a window, which targets smurfing.
+- **Combined rule score = noisy-OR of weighted severities** (`1 - Π(1 - w·s)`): bounded to 0..1, more independent evidence scores higher, and one strong rule can't be outweighed by many weak ones.
+- **Watchlist matching uses rapidfuzz `token_sort_ratio` ≥ 88** on the customer name and every distinct counterparty, aliases included. It catches typos and word order; namesakes become (realistic) false positives.
+- **Large-value severity is capped at 0.8**: size alone is weak evidence.
+- **Rules operate on pandas frames per account (`AccountContext`)**, so the same code runs in the DB pipeline and the offline eval.
