@@ -1,0 +1,76 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-caselens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-caselens}
+      POSTGRES_DB: ${POSTGRES_DB:-caselens}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-caselens} -d ${POSTGRES_DB:-caselens}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-caselens}:${POSTGRES_PASSWORD:-caselens}@db:5432/${POSTGRES_DB:-caselens}
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+  # Dev/test toolbox: `docker compose run --rm dev uv run pytest` (Linux venv kept in a named volume).
+  dev:
+    profiles: ["dev"]
+    image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    working_dir: /app/backend
+    environment:
+      UV_LINK_MODE: copy
+      UV_PROJECT_ENVIRONMENT: /venv
+      UV_CACHE_DIR: /uv-cache
+      FASTEMBED_CACHE_PATH: /fastembed-cache
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-caselens}:${POSTGRES_PASSWORD:-caselens}@db:5432/${POSTGRES_DB:-caselens}
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./backend:/app/backend
+      - ./data:/app/data
+      - devvenv:/venv
+      - uvcache:/uv-cache
+      - fastembedcache:/fastembed-cache
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  devvenv:
+  uvcache:
+  fastembedcache:

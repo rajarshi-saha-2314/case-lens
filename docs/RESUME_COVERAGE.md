@@ -1,0 +1,22 @@
+# Resume coverage
+
+Maps each resume claim to the files that implement it and the test or eval that proves it.
+Status: ✅ done · 🚧 in progress · ⏳ not started
+
+| # | Claim | Implementation | Proof (test / eval) | Status |
+|---|-------|----------------|---------------------|--------|
+| 1a | Hybrid detection pipeline in Python/FastAPI | `backend/app/main.py` | `tests/unit/test_health.py` | 🚧 |
+| 1b | Configurable rules engine (structuring, velocity, watchlist) | | | ⏳ |
+| 1c | Isolation Forest anomaly scoring → alerts ranked by risk | | | ⏳ |
+| 1d | Measured precision improvement (Z%) over rules alone | | | ⏳ |
+| 2a | LLM provider interface: Groq + Azure OpenAI (swappable) | | | ⏳ |
+| 2b | Tool-calling agent that auto-gathers evidence | | | ⏳ |
+| 2c | RAG over AML guidelines (fastembed + pgvector) | | | ⏳ |
+| 2d | Drafts case summaries and STRs | | | ⏳ |
+| 3a | PII masking before LLM calls | | | ⏳ |
+| 3b | Citation verification | | | ⏳ |
+| 3c | Prompt-injection guardrails | | | ⏳ |
+| 3d | Human-in-the-loop decisions | | | ⏳ |
+| 3e | Audit logging | | | ⏳ |
+| 4a | React analyst console (Vercel) | `frontend/` | `npm run build` (CI) | 🚧 |
+| 4b | Backend on Render, DB on Neon Postgres | `backend/Dockerfile` | | 🚧 |

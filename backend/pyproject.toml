@@ -1,0 +1,59 @@
+[project]
+name = "caselens"
+version = "0.1.0"
+description = "AI-assisted AML investigation platform: hybrid detection + evidence-cited LLM case files with human-in-the-loop."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "pgvector>=0.3.6",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+    "rapidfuzz>=3.10",
+    "pyyaml>=6.0",
+    "openai>=1.55",
+    "fastembed>=0.4",
+    "pyjwt>=2.10",
+    "bcrypt>=4.2",
+    "email-validator>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+]
+
+[tool.uv]
+package = false
+link-mode = "copy"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "integration: needs a running Postgres (DATABASE_URL)",
+    "live: calls a real LLM provider (needs API key)",
+]
+addopts = "-m 'not live'"
