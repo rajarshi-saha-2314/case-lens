@@ -1,0 +1,21 @@
+entry_id,name,entity_type,aliases,program,country
+WL-001,Teodor Vashenko,individual,T. Vashenko|Teo Vashenko,FICTIONAL-SANCTIONS,Fictionland
+WL-002,Zorin Malakar,individual,Z. Malakar,FICTIONAL-SANCTIONS,Fictionland
+WL-003,Orsolya Kemeny,individual,,FICTIONAL-PEP,Northvale
+WL-004,Bastian Morvane,individual,B. Morvane,FICTIONAL-SANCTIONS,Eastmarch
+WL-005,Marisol Vantreck,individual,,FICTIONAL-FRAUD,Southport
+WL-006,Corvin Ashby,individual,,FICTIONAL-SANCTIONS,Northvale
+WL-007,Ilyas Qarani,individual,I. Qarani,FICTIONAL-TERROR-FINANCE,Westreach
+WL-008,Darius Fenwick-Rao,individual,Darius Fenwick,FICTIONAL-PEP,Southport
+WL-009,Yusra Delacroix,individual,,FICTIONAL-FRAUD,Eastmarch
+WL-010,Halvard Strumm,individual,,FICTIONAL-SANCTIONS,Fictionland
+WL-011,Kestrel Offshore Holdings,entity,Kestrel Offshore Holdings Ltd,FICTIONAL-SANCTIONS,Fictionland
+WL-012,Nightjar Exports FZE,entity,Nightjar Exports,FICTIONAL-SANCTIONS,Westreach
+WL-013,Halden Crowe Trading LLC,entity,Halden Crowe Trading,FICTIONAL-FRAUD,Northvale
+WL-014,Obsidian Gate Partners,entity,,FICTIONAL-SANCTIONS,Eastmarch
+WL-015,Saltmarsh Maritime Co,entity,Saltmarsh Maritime,FICTIONAL-SANCTIONS,Southport
+WL-016,Vireo Capital Group,entity,,FICTIONAL-TERROR-FINANCE,Westreach
+WL-017,Rookwood Commodities,entity,,FICTIONAL-FRAUD,Fictionland
+WL-018,Anvil & Thorne Ltd,entity,Anvil and Thorne,FICTIONAL-SANCTIONS,Northvale
+WL-019,Emberline Logistics FZE,entity,,FICTIONAL-SANCTIONS,Eastmarch
+WL-020,Pallas Meridian Holdings,entity,,FICTIONAL-PEP,Southport
