@@ -1,0 +1,36 @@
+# Render Blueprint: CaseLens backend (Docker). Secrets are declared with sync: false and set in the dashboard.
+services:
+  - type: web
+    name: caselens-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL          # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ANALYST_PASSWORD
+        sync: false
+      - key: VIEWER_PASSWORD
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: RERUN_ENABLED
+        value: "true"
+      - key: RERUN_RATE_LIMIT_PER_HOUR
+        value: "5"
+      - key: AGENT_MAX_CONTEXT_TOKENS
+        value: "4500"
+      - key: CORS_ORIGINS          # your Vercel URL, e.g. https://caselens.vercel.app
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO

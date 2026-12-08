@@ -72,3 +72,16 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **`/api/health` has no DB call** (Render health check, fast cold start); `/api/health/ready` checks the DB.
 - **Pipeline loads the committed Isolation Forest artefact** (retrains if its feature list doesn't match the code, or with `--retrain`), investigates the top-N alerts sequentially, and continues past individual failures (audited as `AGENT_RUN_FAILED`).
 - **429 retries raised to 6**: on Groq's free tier, a 7-call investigation exceeds 8k tokens/minute, so the backoff (honouring `Retry-After`) paces it.
+
+## Phase 8: React analyst console
+- **No UI kit; Tailwind only**, with a few shared primitives (`components/ui.tsx`). Small bundle (112 kB gzip) and nothing to learn.
+- **Cold-start handling in the axios interceptor**: network errors or 502/503/504 *without* our API's JSON `detail` are retried every 5 s (up to 15 times) while a global "Backend waking up…" banner shows. Our own 503s (e.g. re-runs disabled) are not retried.
+- **Citation chips are green ✓ if the id is in the case's evidence set, red ✗ otherwise**, and clicking one opens the evidence panel (transaction, policy section or account profile). Icon + colour, never colour alone.
+- **The decision form shows the AI recommendation as context but starts with nothing selected**, so the analyst must actively choose (reduces automation bias).
+- **Metrics page**: one hero figure (the measured Z%), stat tiles, a single-series bar for precision@K with direct labels, and full tables (dataviz method: one colour, no legend for one series, table view present).
+- **The JWT lives in localStorage**: acceptable for a demo with no third-party scripts; a production bank app would use httpOnly cookies + CSRF protection (noted in responsible-ai.md).
+- **Verified via curl through the Vite proxy** (health, SPA fallback, login, metrics, viewer 403). No browser automation was available in this environment, so screenshots are a README placeholder.
+
+## Phase 10 prep (done early)
+- **Image size ~2 GB, idle RSS ~106 MB, peak ~359 MB** with the ONNX embedder loaded: fits Render's 512 MB free tier with one uvicorn worker.
+- **fastembed model baked into the image** at `/opt/fastembed_cache` with `HF_HUB_OFFLINE=1`. Found and fixed a bug where `.env`'s dev `FASTEMBED_CACHE_PATH` overrode the baked path under compose. Files are copied with `--chown=appuser` so the non-root user can read the cache.

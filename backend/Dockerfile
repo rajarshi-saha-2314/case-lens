@@ -19,11 +19,11 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     HF_HUB_OFFLINE=1 \
     OMP_NUM_THREADS=1
 WORKDIR /app/backend
-COPY --from=builder /app/backend/.venv ./.venv
-COPY --from=builder /opt/fastembed_cache /opt/fastembed_cache
-COPY data /app/data
-COPY backend /app/backend
-RUN useradd --create-home appuser && chown -R appuser /app
+RUN useradd --create-home appuser
+COPY --from=builder --chown=appuser /app/backend/.venv ./.venv
+COPY --from=builder --chown=appuser /opt/fastembed_cache /opt/fastembed_cache
+COPY --chown=appuser data /app/data
+COPY --chown=appuser backend /app/backend
 USER appuser
 EXPOSE 8000
 # Render injects $PORT; default to 8000 locally. One worker keeps memory low on the free tier.

@@ -25,6 +25,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-caselens}:${POSTGRES_PASSWORD:-caselens}@db:5432/${POSTGRES_DB:-caselens}
       CORS_ORIGINS: http://localhost:5173
+      FASTEMBED_CACHE_PATH: /opt/fastembed_cache  # baked into the image at build time
     ports:
       - "8000:8000"
     depends_on:
