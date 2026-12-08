@@ -63,3 +63,12 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **The decision row snapshots the AI recommendation and `agreed_with_ai`**, so analyst–AI agreement can be measured and human overrides are explicit.
 - **First analyst view moves OPEN → IN_REVIEW**; viewer views are audited but don't change state.
 - **Minimum reason length = 10 characters**: forces a real justification without being bureaucratic.
+
+## Phase 7: API + pipeline
+- **JWT bearer auth (HS256, PyJWT) + bcrypt**: stateless, so it suits Render, with no session store.
+- **Re-run rate limit is DB-backed** (counts the user's `INVESTIGATION_REQUESTED` audit entries in the last hour) instead of in-memory: it survives restarts and multiple instances, and the request is audited anyway. `RERUN_ENABLED=false` returns 503.
+- **The attempt is committed before the LLM call**, so failed or slow runs still count against the limit (cost control).
+- **Case API unmasks AI output for the viewer but never returns `pii_map`**.
+- **`/api/health` has no DB call** (Render health check, fast cold start); `/api/health/ready` checks the DB.
+- **Pipeline loads the committed Isolation Forest artefact** (retrains if its feature list doesn't match the code, or with `--retrain`), investigates the top-N alerts sequentially, and continues past individual failures (audited as `AGENT_RUN_FAILED`).
+- **429 retries raised to 6**: on Groq's free tier, a 7-call investigation exceeds 8k tokens/minute, so the backoff (honouring `Retry-After`) paces it.

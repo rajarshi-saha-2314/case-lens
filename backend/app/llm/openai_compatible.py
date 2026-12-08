@@ -18,7 +18,7 @@ from app.llm.base import (
 
 
 class OpenAICompatibleProvider(LLMProvider):
-    def __init__(self, client: Any, model: str, *, max_retries: int = 4) -> None:
+    def __init__(self, client: Any, model: str, *, max_retries: int = 6) -> None:
         self.client = client
         self.model = model
         self.max_retries = max_retries
