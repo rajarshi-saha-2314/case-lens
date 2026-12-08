@@ -73,6 +73,14 @@ class Settings(BaseSettings):
     def _normalise_db_url(cls, v: str) -> str:
         return normalise_db_url(v)
 
+    @field_validator("jwt_secret")
+    @classmethod
+    def _require_strong_jwt_secret(cls, v: str) -> str:
+        # Fail at startup (and so at deploy time) instead of returning 500s on login.
+        if len(v.strip()) < 16:
+            raise ValueError("JWT_SECRET must be set to a random string of at least 16 characters")
+        return v.strip()
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

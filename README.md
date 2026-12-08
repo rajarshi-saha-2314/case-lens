@@ -5,6 +5,8 @@ evidence-cited case file, and a human analyst makes the decision, with everythin
 
 > **The AI drafts; the human decides.**
 
+**Live demo:** https://case-lens-01.vercel.app (API: https://case-lens-y7hd.onrender.com/docs). The free-tier backend sleeps when idle, so the first load can take about a minute.
+
 [![CI](https://github.com/rajarshi-saha-2314/case-lens/actions/workflows/ci.yml/badge.svg)](https://github.com/rajarshi-saha-2314/case-lens/actions/workflows/ci.yml)
 Python 3.12 · FastAPI · PostgreSQL + pgvector · scikit-learn · fastembed · Groq / Azure OpenAI · React + TypeScript + Tailwind
 
@@ -184,8 +186,10 @@ cd frontend && npm install && npm run dev                                  # con
 ## Deployment (Vercel + Render + Neon)
 
 1. **Neon**: create a project, run `CREATE EXTENSION IF NOT EXISTS vector;` in the SQL editor, and copy the connection string.
-2. **Render**: create a Blueprint from this repo ([`render.yaml`](render.yaml)) and set `DATABASE_URL` (Neon's
-   *direct*, non-pooled string), `GROQ_API_KEY` and `CORS_ORIGINS` (your Vercel URL). Migrations run on start.
+2. **Render**: create a Blueprint from this repo ([`render.yaml`](render.yaml)), or a Docker web service with Dockerfile
+   path `./backend/Dockerfile` and health check `/api/health`. Set `DATABASE_URL` (Neon's *direct*, non-pooled string),
+   `JWT_SECRET` (a long random string; the app refuses to start without one), `GROQ_API_KEY` and `CORS_ORIGINS`
+   (your Vercel URL). Migrations run on start.
 3. **Seed + pipeline against Neon** (once, from your machine). This loads the committed Groq case files, so it costs no LLM tokens:
    `docker compose --profile dev run --rm -e DATABASE_URL="<neon url>" -e ANALYST_PASSWORD="<prod pw>" -e VIEWER_PASSWORD="<prod pw>" dev sh -c "uv run alembic upgrade head && uv run python -m app.pipeline.run --cases-from ../data/demo_cases/cases.json --top-n 0"`
    (the demo users' passwords are hashed into the database here).
