@@ -55,3 +55,11 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **The case file is stored masked + `pii_map`**; unmasking happens only when serving an authorised user. Evidence rows store the original records (internal data shown to analysts).
 - **Fake provider = a deterministic, well-behaved tool-calling "model"** with switches that simulate bad behaviour (hallucinated citations, obeying injections, invalid JSON) so each guardrail has a test.
 - **Injection memos placed on each target account's largest credit**: the transaction most likely to be flagged and seen by the agent. Memos feed neither rules nor features, so detection metrics are unchanged.
+- **Context budget for Groq's free tier** (`AGENT_MAX_CONTEXT_TOKENS=4500`): the first live run failed with HTTP 413 because a single request (8,071 tokens) exceeded the 8,000 tokens/minute cap for `openai/gpt-oss-120b`. Fixes: compact tool JSON, tighter tool limits (≤20 transactions, ≤10 counterparties, 500-char policy excerpts), `max_tokens` per turn, and truncation of the largest tool results if a request would exceed the budget. The evidence store keeps full records, so citation checks are unaffected. The live run then passed (7 calls, 14.4k prompt tokens, 87 s, 100% citations verified).
+
+## Phase 6: Guardrails, human-in-the-loop, audit
+- **Role enforced in the service layer, not only in the route**: a viewer's attempt to decide is rejected *and audited* (`DECISION_DENIED`). The API returns 403.
+- **Decisions are final** (ESCALATED / DISMISSED / STR_FILED are terminal), and a decided case cannot be re-investigated. That keeps the record of what the analyst saw intact.
+- **The decision row snapshots the AI recommendation and `agreed_with_ai`**, so analyst–AI agreement can be measured and human overrides are explicit.
+- **First analyst view moves OPEN → IN_REVIEW**; viewer views are audited but don't change state.
+- **Minimum reason length = 10 characters**: forces a real justification without being bureaucratic.
