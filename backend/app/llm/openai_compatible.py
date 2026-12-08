@@ -23,13 +23,17 @@ class OpenAICompatibleProvider(LLMProvider):
         self.model = model
         self.max_retries = max_retries
 
-    async def chat(self, messages, tools=None, response_format=None, temperature=0.1) -> LLMResponse:
+    async def chat(
+        self, messages, tools=None, response_format=None, temperature=0.1, max_tokens=None
+    ) -> LLMResponse:
         kwargs: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": temperature}
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
         if response_format:
             kwargs["response_format"] = response_format
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
 
         async def call():
             try:

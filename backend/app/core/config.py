@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     rerun_enabled: bool = True
     rerun_rate_limit_per_hour: int = 5
     agent_max_steps: int = 6
+    agent_max_context_tokens: int = 4500  # Groq free tier: 8k tokens/minute for gpt-oss-120b
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     fastembed_cache_path: str = ".fastembed_cache"

@@ -53,7 +53,9 @@ class FakeProvider(LLMProvider):
         self.received: list[list[dict[str, Any]]] = []
         self._final_calls = 0
 
-    async def chat(self, messages, tools=None, response_format=None, temperature=0.1) -> LLMResponse:
+    async def chat(
+        self, messages, tools=None, response_format=None, temperature=0.1, max_tokens=None
+    ) -> LLMResponse:
         self.received.append(copy.deepcopy(messages))
         usage = sum(len(str(m.get("content") or "")) for m in messages) // 4
         if tools and not response_format:

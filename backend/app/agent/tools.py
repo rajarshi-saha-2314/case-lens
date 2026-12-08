@@ -17,7 +17,8 @@ from app.guardrails import injection
 from app.guardrails.pii import PIIMasker
 from app.rag.retriever import search_policies
 
-MAX_TXNS = 40
+MAX_TXNS = 20  # keeps each request inside small provider token-per-minute budgets
+POLICY_EXCERPT_CHARS = 500
 
 
 @dataclass
@@ -80,7 +81,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "description": "Counterparties of the alerted account with transaction counts, totals in/out and dates.",
             "parameters": {
                 "type": "object",
-                "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 20}},
+                "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 10}},
                 "required": [],
             },
         },
@@ -97,7 +98,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                         "type": "string",
                         "description": "What to look up, e.g. 'cash deposits under threshold'",
                     },
-                    "k": {"type": "integer", "minimum": 1, "maximum": 5},
+                    "k": {"type": "integer", "minimum": 1, "maximum": 4},
                 },
                 "required": ["query"],
             },
@@ -193,7 +194,7 @@ async def get_account_profile(ctx: ToolContext) -> dict[str, Any]:
 
 
 async def get_transaction_history(
-    ctx: ToolContext, scope: str = "flagged", limit: int = 25
+    ctx: ToolContext, scope: str = "flagged", limit: int = 15
 ) -> dict[str, Any]:
     limit = max(1, min(int(limit), MAX_TXNS))
     q = select(Transaction).where(Transaction.account_id == ctx.account.id)
@@ -209,8 +210,8 @@ async def get_transaction_history(
     return {"scope": scope, "count": len(rows), "transactions": [_txn_for_model(ctx, t) for t in rows]}
 
 
-async def get_counterparties(ctx: ToolContext, limit: int = 12) -> dict[str, Any]:
-    limit = max(1, min(int(limit), 20))
+async def get_counterparties(ctx: ToolContext, limit: int = 8) -> dict[str, Any]:
+    limit = max(1, min(int(limit), 10))
     T = Transaction
     volume = func.sum(T.amount)
     rows = (
@@ -252,11 +253,15 @@ async def get_counterparties(ctx: ToolContext, limit: int = 12) -> dict[str, Any
     return {"counterparties": out}
 
 
-async def search_aml_policies(ctx: ToolContext, query: str, k: int = 4) -> dict[str, Any]:
-    results = await search_policies(ctx.session, str(query)[:300], k=max(1, min(int(k), 5)))
+async def search_aml_policies(ctx: ToolContext, query: str, k: int = 3) -> dict[str, Any]:
+    results = await search_policies(ctx.session, str(query)[:300], k=max(1, min(int(k), 4)))
     for r in results:
         ctx.evidence.add(r.id, "policy", r.as_dict())
-    return {"query": query, "results": [r.as_dict() for r in results]}
+    return {
+        "query": query,
+        # Full text is kept as evidence; the model gets an excerpt to save tokens.
+        "results": [{**r.as_dict(), "text": r.content[:POLICY_EXCERPT_CHARS]} for r in results],
+    }
 
 
 TOOLS = {

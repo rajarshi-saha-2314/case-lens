@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-MAX_LEN = 200
+MAX_LEN = 160
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "override_instructions",

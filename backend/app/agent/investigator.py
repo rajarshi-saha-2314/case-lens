@@ -63,6 +63,34 @@ async def load_alert(session: AsyncSession, alert_id: int) -> Alert:
     return alert
 
 
+TOOL_TURN_MAX_TOKENS = 1024
+FINAL_MAX_TOKENS = 3000
+TRUNCATION_NOTE = " …[truncated to fit the context budget]"
+
+
+def estimate_tokens(messages: list[dict[str, Any]]) -> int:
+    """Cheap, conservative estimate (JSON-heavy text averages ~3.2 chars per token)."""
+    return int(len(json.dumps(messages, default=str)) / 3.2)
+
+
+def fit_context_budget(messages: list[dict[str, Any]], budget: int) -> int:
+    """Shrink the largest tool results (oldest first on ties) until the request fits. Returns # truncations.
+
+    Free-tier providers cap tokens per minute (Groq: 8k for gpt-oss-120b), so a request must never exceed the
+    budget; the evidence store still holds the full records for citation checks and the analyst.
+    """
+    truncations = 0
+    while estimate_tokens(messages) > budget:
+        tools = [m for m in messages if m["role"] == "tool" and len(m["content"]) > 400]
+        if not tools:
+            break
+        biggest = max(tools, key=lambda m: len(m["content"]))
+        keep = int(len(biggest["content"]) * 0.6)
+        biggest["content"] = biggest["content"][:keep].removesuffix(TRUNCATION_NOTE) + TRUNCATION_NOTE
+        truncations += 1
+    return truncations
+
+
 def _hash(payloads: list[Any]) -> str:
     return hashlib.sha256(json.dumps(payloads, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -123,11 +151,13 @@ async def run_investigation(
         {"role": "user", "content": prompts.briefing(brief)},
     ]
     sent: list[Any] = []
-    usage = {"prompt_tokens": 0, "completion_tokens": 0, "llm_calls": 0}
+    usage = {"prompt_tokens": 0, "completion_tokens": 0, "llm_calls": 0, "truncations": 0}
+    budget = get_settings().agent_max_context_tokens
     model_name = provider.model
 
     async def call(**kwargs):
         nonlocal model_name
+        usage["truncations"] += fit_context_budget(messages, budget)
         if leaks := masker.find_leaks(messages):
             raise PIILeakError(f"refusing to send {len(leaks)} unmasked identifier(s) to {provider.name}")
         sent.append(json.loads(json.dumps(messages, default=str)))
@@ -141,7 +171,7 @@ async def run_investigation(
     # ---- tool-calling loop -------------------------------------------------------------------
     steps = 0
     for steps in range(1, max_steps + 1):  # noqa: B007
-        resp = await call(tools=TOOL_SCHEMAS)
+        resp = await call(tools=TOOL_SCHEMAS, max_tokens=TOOL_TURN_MAX_TOKENS)
         if not resp.tool_calls:
             if resp.content:
                 messages.append({"role": "assistant", "content": resp.content})
@@ -163,13 +193,17 @@ async def run_investigation(
         for tc in resp.tool_calls:
             result = await execute_tool(ctx, tc.name, tc.arguments)
             messages.append(
-                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result, default=str)}
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps(result, default=str, separators=(",", ":")),
+                }
             )
 
     # ---- final structured answer (one retry on invalid output) -----------------------------
     messages.append({"role": "user", "content": prompts.FINAL_INSTRUCTION})
     retry_used = False
-    resp = await call(response_format={"type": "json_object"})
+    resp = await call(response_format={"type": "json_object"}, max_tokens=FINAL_MAX_TOKENS)
     try:
         case_file = parse_case_file(resp.content)
     except OutputValidationError as first_error:
@@ -178,7 +212,7 @@ async def run_investigation(
         messages.append(
             {"role": "user", "content": prompts.RETRY_INSTRUCTION.format(error=str(first_error)[:800])}
         )
-        resp = await call(response_format={"type": "json_object"})
+        resp = await call(response_format={"type": "json_object"}, max_tokens=FINAL_MAX_TOKENS)
         try:
             case_file = parse_case_file(resp.content)
         except OutputValidationError as exc:

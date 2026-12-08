@@ -13,6 +13,8 @@ _server, _, _dbname = _base_url.rpartition("/")
 TEST_DB = _dbname.split("?")[0] + "_test"
 os.environ["DATABASE_URL"] = f"{_server}/{TEST_DB}"
 os.environ["LLM_PROVIDER"] = "fake"
+# The fake provider parses tool JSON, so tests disable truncation (covered separately in test_context_budget).
+os.environ["AGENT_MAX_CONTEXT_TOKENS"] = "1000000"
 os.environ.setdefault("ANALYST_PASSWORD", "analyst-test-pw")
 os.environ.setdefault("VIEWER_PASSWORD", "viewer-test-pw")
 os.environ.setdefault("JWT_SECRET", "test-secret-for-unit-tests-only-0123456789")

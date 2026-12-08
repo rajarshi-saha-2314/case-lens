@@ -52,6 +52,7 @@ class LLMProvider(ABC):
         tools: list[dict[str, Any]] | None = None,
         response_format: dict[str, Any] | None = None,
         temperature: float = 0.1,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         """messages/tools use the OpenAI chat-completions shape, the de-facto common format."""
 
