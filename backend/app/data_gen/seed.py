@@ -10,20 +10,38 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+from decimal import Decimal
 
-from sqlalchemy import insert, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cases import audit
 from app.core.config import get_settings
 from app.core.security import hash_password
 from app.data_gen.generator import generate
-from app.db.models import Account, Customer, Transaction, User
+from app.db.models import User
 from app.db.session import get_sessionmaker
 
 log = logging.getLogger("caselens.seed")
-BATCH = 5000
 DEMO_USERS = [("analyst@demo", "Asha Analyst", "analyst"), ("viewer@demo", "Vikram Viewer", "viewer")]
+
+
+async def copy_rows(session: AsyncSession, table: str, rows: list[dict]) -> None:
+    """Bulk-load with Postgres COPY over the session's own connection (same transaction).
+
+    Row-by-row INSERTs need one network round trip per row: fine against a local DB, roughly an hour for 51k
+    rows against a cloud DB. COPY streams everything at once.
+    """
+    if not rows:
+        return
+    columns = list(rows[0])
+    records = [
+        tuple(Decimal(str(v)) if c == "amount" else v for c, v in zip(columns, r.values(), strict=True))
+        for r in rows
+    ]
+    conn = await session.connection()
+    raw = await conn.get_raw_connection()
+    await raw.driver_connection.copy_records_to_table(table, records=records, columns=columns)
 
 
 async def seed_users(session: AsyncSession) -> None:
@@ -48,10 +66,9 @@ async def seed_database(session: AsyncSession, seed: int = 42) -> dict[str, int]
             "RESTART IDENTITY CASCADE"
         )
     )
-    await session.execute(insert(Customer), ds.customers)
-    await session.execute(insert(Account), ds.accounts)
-    for i in range(0, len(ds.transactions), BATCH):
-        await session.execute(insert(Transaction), ds.transactions[i : i + BATCH])
+    await copy_rows(session, "customers", ds.customers)
+    await copy_rows(session, "accounts", ds.accounts)
+    await copy_rows(session, "transactions", ds.transactions)
     # Explicit ids were inserted, so move the sequences past them.
     for table in ("customers", "accounts", "transactions"):
         await session.execute(

@@ -93,3 +93,8 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 - **Demo profile defaults to `PIPELINE_TOP_N=0`**, so only the real Groq-written cases appear, not fake-provider drafts mixed in.
 - **One image built once (`caselens-api:local`), reused by the `pipeline` service**: avoids two parallel builds of the same Dockerfile.
 - **OneDrive caveat (dev machine only)**: OneDrive marks files as reparse points, and Docker's build context transfer then fails with `invalid file request`. The demo was verified from a copy of the repo outside OneDrive. Recommendation: keep the repo outside OneDrive (this also avoids the uv hardlink issue).
+
+## Phase 10: Deployment
+- **Seed uses Postgres `COPY`** (asyncpg `copy_records_to_table` on the session's connection, same transaction): row-wise inserts to Neon over the internet took more than 10 minutes without finishing; COPY loads 51k rows in seconds.
+- **Neon data loaded from the dev machine** with the committed case bundle (no LLM tokens), over the *direct* (non-pooled) endpoint. The dev network's DNS refused `*.neon.tech` lookups, so the container ran with `--dns 1.1.1.1`.
+- **Vercel has no env vars**: the console calls relative `/api`, and `vercel.json` rewrites it to Render on the server side, so the browser never makes a cross-origin call.
