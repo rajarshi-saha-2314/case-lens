@@ -85,3 +85,11 @@ One line per non-obvious autonomous decision: **decision**, then the reason.
 ## Phase 10 prep (done early)
 - **Image size ~2 GB, idle RSS ~106 MB, peak ~359 MB** with the ONNX embedder loaded: fits Render's 512 MB free tier with one uvicorn worker.
 - **fastembed model baked into the image** at `/opt/fastembed_cache` with `HF_HUB_OFFLINE=1`. Found and fixed a bug where `.env`'s dev `FASTEMBED_CACHE_PATH` overrode the baked path under compose. Files are copied with `--chown=appuser` so the non-root user can read the cache.
+
+## Phase 9: Evals, docs, demo
+- **14 of 20 case files generated on Groq.** The free tier's daily token quota ran out after 14 (~12k prompt + 2.7k completion tokens per case, ~6.4 LLM calls). Rather than wait hours, the remaining alerts are left for live, rate-limited investigation from the console. The citation eval reports on the 14 real cases.
+- **Long `Retry-After` fails fast** (`max_wait`, default 120 s): an interactive re-run must not hang for 16 minutes on a daily quota. The batch pipeline raises it (`--max-wait 1200`).
+- **Committed case bundle** (`data/demo_cases/cases.json`, synthetic data only): the dataset is deterministic, so case files generated once can be imported into Neon or the local demo without spending tokens again. Import is guarded by a dataset fingerprint (transaction count + max id), skips alerts that already have a case, and writes an `AGENT_RUN` audit entry marked `imported_from`, keeping the original run metadata.
+- **Demo profile defaults to `PIPELINE_TOP_N=0`**, so only the real Groq-written cases appear, not fake-provider drafts mixed in.
+- **One image built once (`caselens-api:local`), reused by the `pipeline` service**: avoids two parallel builds of the same Dockerfile.
+- **OneDrive caveat (dev machine only)**: OneDrive marks files as reparse points, and Docker's build context transfer then fails with `invalid file request`. The demo was verified from a copy of the repo outside OneDrive. Recommendation: keep the repo outside OneDrive (this also avoids the uv hardlink issue).

@@ -63,6 +63,7 @@ async def persist_alerts(
     await session.execute(
         text("TRUNCATE decisions, case_evidence, cases, rule_hits, alerts RESTART IDENTITY CASCADE")
     )
+    session.expunge_all()  # objects loaded before the TRUNCATE are stale
     alerts: list[Alert] = []
     for r in results:
         if not r.alert:

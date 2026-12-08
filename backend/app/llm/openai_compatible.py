@@ -18,10 +18,11 @@ from app.llm.base import (
 
 
 class OpenAICompatibleProvider(LLMProvider):
-    def __init__(self, client: Any, model: str, *, max_retries: int = 6) -> None:
+    def __init__(self, client: Any, model: str, *, max_retries: int = 6, max_wait: float = 120.0) -> None:
         self.client = client
         self.model = model
         self.max_retries = max_retries
+        self.max_wait = max_wait  # batch jobs may raise this; interactive calls keep it short
 
     async def chat(
         self, messages, tools=None, response_format=None, temperature=0.1, max_tokens=None
@@ -50,7 +51,7 @@ class OpenAICompatibleProvider(LLMProvider):
             except openai.APIError as exc:
                 raise LLMError(f"{self.name} API error: {exc}") from exc
 
-        resp = await with_rate_limit_retry(call, max_retries=self.max_retries)
+        resp = await with_rate_limit_retry(call, max_retries=self.max_retries, max_wait=self.max_wait)
         choice = resp.choices[0]
         calls = []
         for tc in choice.message.tool_calls or []:

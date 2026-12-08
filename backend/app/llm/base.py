@@ -63,15 +63,20 @@ async def with_rate_limit_retry[T](
     max_retries: int = 4,
     base_delay: float = 2.0,
     max_delay: float = 30.0,
+    max_wait: float = 120.0,
     sleep: Callable[[float], Awaitable[None]] | None = None,
 ) -> T:
-    """Exponential backoff with jitter on 429s; honours Retry-After when the provider sends one."""
+    """Exponential backoff with jitter on 429s; honours Retry-After when the provider sends one.
+
+    If the provider asks us to wait longer than `max_wait` (e.g. a daily token quota is exhausted), fail fast
+    instead of hanging: an interactive request should not block for minutes.
+    """
     sleep = sleep or asyncio.sleep
     for attempt in range(max_retries + 1):
         try:
             return await fn()
         except LLMRateLimitError as exc:
-            if attempt == max_retries:
+            if attempt == max_retries or (exc.retry_after or 0) > max_wait:
                 raise
             delay = exc.retry_after or min(max_delay, base_delay * 2**attempt) * (0.8 + 0.4 * random.random())
             log.warning(

@@ -16,6 +16,7 @@ services:
       retries: 20
 
   backend:
+    image: caselens-api:local
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -31,6 +32,28 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # One-shot demo data: seed -> detect -> load the committed Groq-generated case files (no API key needed),
+  # then generate any missing top-N cases with PIPELINE_PROVIDER (default: offline fake provider).
+  # `docker compose --profile demo up --build`
+  pipeline:
+    profiles: ["demo"]
+    image: caselens-api:local  # same image as backend (built once)
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-caselens}:${POSTGRES_PASSWORD:-caselens}@db:5432/${POSTGRES_DB:-caselens}
+      FASTEMBED_CACHE_PATH: /opt/fastembed_cache
+    command: ["sh", "-c", "python -m app.pipeline.run --provider ${PIPELINE_PROVIDER:-fake} --top-n ${PIPELINE_TOP_N:-0} --cases-from /app/data/demo_cases/cases.json"]
+    depends_on:
+      backend:
+        condition: service_healthy  # backend runs the migrations on start
 
   frontend:
     image: node:22-alpine

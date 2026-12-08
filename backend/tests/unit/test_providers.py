@@ -112,3 +112,15 @@ def test_factory_selects_provider_from_config():
 def test_factory_rejects_incomplete_config(settings):
     with pytest.raises(ProviderConfigError):
         get_provider(settings)
+
+
+async def test_long_retry_after_fails_fast_instead_of_hanging(monkeypatch):
+    sleep = AsyncMock()
+    monkeypatch.setattr(base.asyncio, "sleep", sleep)
+
+    async def quota_exhausted():
+        raise base.LLMRateLimitError("daily tokens exhausted", retry_after=983.0)
+
+    with pytest.raises(base.LLMRateLimitError):
+        await base.with_rate_limit_retry(quota_exhausted, max_wait=120)
+    sleep.assert_not_awaited()

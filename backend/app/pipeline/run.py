@@ -13,6 +13,7 @@ import argparse
 import asyncio
 import logging
 import time
+from pathlib import Path
 
 from app.cases import audit
 from app.cases.service import investigate_and_save
@@ -24,6 +25,7 @@ from app.detection.anomaly import model as anomaly_model
 from app.detection.anomaly.features import FEATURES
 from app.detection.service import run_detection
 from app.llm.factory import get_provider
+from app.pipeline.case_bundle import import_cases
 from app.rag.ingest import ingest_policies
 
 log = logging.getLogger("caselens.pipeline")
@@ -39,11 +41,21 @@ def _load_model(retrain: bool):
     return model
 
 
-async def run(seed: int, skip_seed: bool, top_n: int, provider_name: str | None, retrain: bool) -> dict:
+async def run(
+    seed: int,
+    skip_seed: bool,
+    top_n: int,
+    provider_name: str | None,
+    retrain: bool,
+    cases_from: str | None = None,
+    max_wait: float = 1200.0,
+) -> dict:
     settings = get_settings()
     if provider_name:
         settings.llm_provider = provider_name
     provider = get_provider(settings) if top_n > 0 else None
+    if provider is not None and hasattr(provider, "max_wait"):
+        provider.max_wait = max_wait  # a batch job may wait out longer provider quotas
     sm = get_sessionmaker()
     summary: dict = {}
 
@@ -63,8 +75,19 @@ async def run(seed: int, skip_seed: bool, top_n: int, provider_name: str | None,
         await session.commit()
         summary["alerts"] = len(alerts)
         log.info("Detection: %d alerts in %.1fs", len(alerts), time.perf_counter() - t0)
+        imported: list[int] = []
+        if cases_from and not Path(cases_from).exists():
+            log.warning("No case bundle at %s; generating instead", cases_from)
+        elif cases_from:
+            imported = await import_cases(session, Path(cases_from))
+            await session.commit()
+            log.info("Imported %d pre-generated case files from %s", len(imported), cases_from)
+        summary["cases_imported"] = len(imported)
+        with_case = {a.id for a in alerts if a.status == "IN_CASE"}
 
-    top_ids = [a.id for a in sorted(alerts, key=lambda a: (-a.risk_score, a.id))[:top_n]]
+    top_ids = [
+        a.id for a in sorted(alerts, key=lambda a: (-a.risk_score, a.id))[:top_n] if a.id not in with_case
+    ]
     done, failed = 0, []
     for i, alert_id in enumerate(top_ids, 1):
         async with sm() as session:
@@ -119,8 +142,14 @@ def main() -> None:
     p.add_argument(
         "--retrain", action="store_true", help="retrain the Isolation Forest instead of loading it"
     )
+    p.add_argument(
+        "--cases-from", help="import pre-generated case files (see app/pipeline/case_bundle.py) first"
+    )
+    p.add_argument(
+        "--max-wait", type=float, default=1200.0, help="longest provider Retry-After to wait out (s)"
+    )
     a = p.parse_args()
-    summary = asyncio.run(run(a.seed, a.skip_seed, a.top_n, a.provider, a.retrain))
+    summary = asyncio.run(run(a.seed, a.skip_seed, a.top_n, a.provider, a.retrain, a.cases_from, a.max_wait))
     print("Pipeline summary:", summary)
 
 
