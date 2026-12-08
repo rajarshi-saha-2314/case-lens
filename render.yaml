@@ -27,7 +27,7 @@ services:
         value: "5"
       - key: AGENT_MAX_CONTEXT_TOKENS
         value: "4500"
-      - key: CORS_ORIGINS          # your Vercel URL, e.g. https://caselens.vercel.app
+      - key: CORS_ORIGINS          # https://case-lens-01.vercel.app
         sync: false
       - key: LOG_LEVEL
         value: INFO
