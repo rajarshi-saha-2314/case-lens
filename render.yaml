@@ -1,4 +1,5 @@
 # Render Blueprint: CaseLens backend (Docker). Secrets are declared with sync: false and set in the dashboard.
+# Demo-user passwords are NOT set here: they are hashed into the database when it is seeded (README, Deployment step 3).
 services:
   - type: web
     name: caselens-api
@@ -14,10 +15,6 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
-      - key: ANALYST_PASSWORD
-        sync: false
-      - key: VIEWER_PASSWORD
-        sync: false
       - key: LLM_PROVIDER
         value: groq
       - key: GROQ_API_KEY

@@ -184,10 +184,11 @@ cd frontend && npm install && npm run dev                                  # con
 ## Deployment (Vercel + Render + Neon)
 
 1. **Neon**: create a project, run `CREATE EXTENSION IF NOT EXISTS vector;` in the SQL editor, and copy the connection string.
-2. **Render**: create a Blueprint from this repo ([`render.yaml`](render.yaml)) and set `DATABASE_URL` (Neon),
-   `ANALYST_PASSWORD`, `VIEWER_PASSWORD`, `GROQ_API_KEY` and `CORS_ORIGINS` (your Vercel URL). Migrations run on start.
+2. **Render**: create a Blueprint from this repo ([`render.yaml`](render.yaml)) and set `DATABASE_URL` (Neon's
+   *direct*, non-pooled string), `GROQ_API_KEY` and `CORS_ORIGINS` (your Vercel URL). Migrations run on start.
 3. **Seed + pipeline against Neon** (once, from your machine). This loads the committed Groq case files, so it costs no LLM tokens:
-   `docker compose --profile dev run --rm -e DATABASE_URL="<neon url>" dev sh -c "uv run alembic upgrade head && uv run python -m app.pipeline.run --cases-from ../data/demo_cases/cases.json --top-n 0"`
+   `docker compose --profile dev run --rm -e DATABASE_URL="<neon url>" -e ANALYST_PASSWORD="<prod pw>" -e VIEWER_PASSWORD="<prod pw>" dev sh -c "uv run alembic upgrade head && uv run python -m app.pipeline.run --cases-from ../data/demo_cases/cases.json --top-n 0"`
+   (the demo users' passwords are hashed into the database here).
 4. **Vercel**: import the repo with root directory `frontend`, and replace the Render URL in
    [`frontend/vercel.json`](frontend/vercel.json) (the `/api/*` rewrite).
 
